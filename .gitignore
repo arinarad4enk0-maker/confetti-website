@@ -1,0 +1,7 @@
+node_modules/
+server/node_modules/
+server/confetti.db
+.env
+.vs/
+*.log
+.DS_Store

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Товар | Конфетти</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="main-nav">
+            <ul>
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="menu.html">Каталог</a></li>
+                <li><a href="contacts.html">Контакты</a></li>
+                <li><a href="checkout.html" class="cart-link">Корзина <span class="cart-counter">0</span></a></li>
+                <li id="auth-nav-item"><a href="auth.html">Войти</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div id="product-not-found" class="hidden" style="text-align: center; padding: 60px 20px;">
+            <div style="font-size: 80px; margin-bottom: 20px;">😕</div>
+            <h1>Товар не найден</h1>
+            <p style="color: #666; margin-bottom: 30px;">Возможно, он был удалён или ссылка неверная.</p>
+            <a href="menu.html" class="btn btn-large">Вернуться в каталог</a>
+        </div>
+
+        <article class="product-detail" id="product-detail">
+            <img id="product-image" src="" alt="">
+            <div class="product-info">
+                <h1 id="product-name"></h1>
+                <p class="description" id="product-description"></p>
+                <dl class="specs">
+                    <dt>Вес:</dt>
+                    <dd id="product-weight"></dd>
+                    <dt>КБЖУ (на 100г):</dt>
+                    <dd id="product-nutrition"></dd>
+                    <dt>Состав:</dt>
+                    <dd id="product-ingredients"></dd>
+                </dl>
+                <div class="product-action">
+                    <span class="price-large" id="product-price"></span>
+                    <button class="btn btn-large add-to-cart" id="add-to-cart-btn">Добавить в корзину</button>
+                </div>
+            </div>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Контакты</h3>
+                <p><strong>Адрес:</strong> г. Москва, ул. Сладкая, д. 15</p>
+                <p><strong>Телефон:</strong> +7 (999) 888-77-66</p>
+                <p><strong>Режим работы:</strong> Пн–Вс: 9:00 – 21:00</p>
+            </div>
+            <div class="footer-section">
+                <h3>О нас</h3>
+                <p class="slogan">«Конфетти» — делаем ваши праздники слаще!</p>
+                <p>Доставка сладостей по Москве за 30 минут</p>
+            </div>
+            <div class="footer-section">
+                <h3>Навигация</h3>
+                <ul class="footer-nav">
+                    <li><a href="index.html">Главная</a></li>
+                    <li><a href="menu.html">Каталог</a></li>
+                    <li><a href="contacts.html">Контакты</a></li>
+                    <li><a href="checkout.html">Корзина</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 Конфетти. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="js/products.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>

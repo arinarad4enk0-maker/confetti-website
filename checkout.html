@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оформление заказа | Конфетти</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo">🍰 Конфетти</div>
+        <nav class="main-nav">
+            <ul>
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="menu.html">Каталог</a></li>
+                <li><a href="contacts.html">Контакты</a></li>
+                <li><a href="checkout.html" class="cart-link">Корзина <span class="cart-counter">0</span></a></li>
+                <li id="auth-nav-item"><a href="auth.html">Войти</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="checkout">
+            <h1>Оформление заказа</h1>
+
+            <div class="order-summary">
+                <h2>Состав заказа</h2>
+                <div id="checkout-items"></div>
+                <div id="checkout-empty" class="hidden" style="text-align: center; padding: 30px; color: #666;">
+                    <p style="font-size: 48px; margin-bottom: 15px;">🛒</p>
+                    <p>Ваша корзина пуста</p>
+                    <a href="menu.html" class="btn btn-large" style="margin-top: 20px; display: inline-block;">Перейти в каталог</a>
+                </div>
+                <div id="checkout-total-row" class="checkout-total-row hidden">
+                    <strong>Итого: <span id="checkout-total-sum">0 ₽</span></strong>
+                </div>
+            </div>
+
+            <form class="delivery-form" action="#" method="post" id="order-form">
+                <h2>Способ получения</h2>
+
+                <div class="delivery-options">
+                    <label class="radio-option">
+                        <input type="radio" name="delivery-type" value="delivery" checked>
+                        <span class="radio-label">🚚 Доставка</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="delivery-type" value="pickup">
+                        <span class="radio-label">🏪 Самовывоз</span>
+                    </label>
+                </div>
+
+                <!-- Блок доставки -->
+                <div id="delivery-block">
+                    <div class="form-group">
+                        <label for="address">Адрес доставки *</label>
+                        <input type="text" id="address" name="address" placeholder="ул. Пушкина, д. 10, кв. 5">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="time">Время доставки</label>
+                        <select id="time" name="time">
+                            <option value="asap">Как можно скорее (~30 мин)</option>
+                            <option value="18:00">Сегодня к 18:00</option>
+                            <option value="19:00">Сегодня к 19:00</option>
+                            <option value="20:00">Сегодня к 20:00</option>
+                            <option value="tomorrow">Завтра</option>
+                        </select>
+                    </div>
+
+                    <!-- Карта зон доставки -->
+                    <div class="map-container delivery-map">
+                        <div id="delivery-map" style="width: 100%; height: 400px;"></div>
+                        <div class="map-legend">
+                            <div class="legend-item"><span class="legend-color zone-center"></span> Центр — 200 ₽</div>
+                            <div class="legend-item"><span class="legend-color zone-middle"></span> Спальные районы — 400 ₽</div>
+                            <div class="legend-item"><span class="legend-color zone-outer"></span> Ленобласть — 700 ₽</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Блок самовывоза -->
+                <div id="pickup-block" class="hidden">
+                    <div class="pickup-info">
+                        <h3>Адрес самовывоза</h3>
+                        <p><strong>г. Санкт-Петербург, Невский проспект, д. 100</strong></p>
+                        <p>Режим работы: Пн–Вс: 9:00 – 21:00</p>
+                        <p>Телефон: +7 (812) 555-12-34</p>
+                        <p class="pickup-note">Заказ будет готов через 30 минут после оформления. Мы позвоним, когда всё будет готово.</p>
+                    </div>
+
+                    <div class="map-container">
+                        <div id="pickup-map" style="width: 100%; height: 300px;"></div>
+                    </div>
+                </div>
+
+                <h2>Данные получателя</h2>
+                <div class="form-group">
+                    <label for="name">Имя и фамилия *</label>
+                    <input type="text" id="name" name="name" required placeholder="Иван Иванов">
+                </div>
+                <div class="form-group">
+                    <label for="phone">Телефон *</label>
+                    <input type="tel" id="phone" name="phone" required placeholder="+7 (999) 123-45-67">
+                </div>
+                <div class="form-group">
+                    <label for="comment">Комментарий к заказу</label>
+                    <textarea id="comment" name="comment" rows="3" placeholder="Например: без орехов"></textarea>
+                </div>
+                <button type="submit" class="btn btn-large">Подтвердить заказ</button>
+            </form>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Контакты</h3>
+                <p><strong>Адрес:</strong> г. Санкт-Петербург, Невский проспект, д. 100</p>
+                <p><strong>Телефон:</strong> +7 (812) 555-12-34</p>
+                <p><strong>Режим работы:</strong> Пн–Вс: 9:00 – 21:00</p>
+            </div>
+            <div class="footer-section">
+                <h3>О нас</h3>
+                <p class="slogan">«Конфетти» — делаем ваши праздники слаще!</p>
+                <p>Доставка сладостей по Санкт-Петербургу за 30 минут</p>
+            </div>
+            <div class="footer-section">
+                <h3>Навигация</h3>
+                <ul class="footer-nav">
+                    <li><a href="index.html">Главная</a></li>
+                    <li><a href="menu.html">Каталог</a></li>
+                    <li><a href="contacts.html">Контакты</a></li>
+                    <li><a href="checkout.html">Корзина</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 Конфетти. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <!-- Яндекс Карты API -->
+    <script src="https://api-maps.yandex.ru/2.1/?apikey=ce8de64c-dcf1-4fac-bab2-e4fc68b1c1b4&lang=ru_RU" type="text/javascript"></script>
+    <script src="js/products.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/script.js"></script>
+    <script src="js/delivery-map.js"></script>
+</body>
+</html>

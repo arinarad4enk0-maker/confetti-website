@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой профиль | Конфетти</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo">🍰 Конфетти</div>
+        <nav class="main-nav">
+            <ul>
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="menu.html">Каталог</a></li>
+                <li><a href="contacts.html">Контакты</a></li>
+                <li><a href="checkout.html" class="cart-link">Корзина <span class="cart-counter">0</span></a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="profile-section">
+            <h1>Мой профиль</h1>
+
+            <div id="profile-loading" style="text-align:center; padding:40px;">Загрузка...</div>
+
+            <div id="profile-content" class="hidden">
+                <div class="profile-info">
+                    <h2>Личные данные</h2>
+                    <p><strong>Имя:</strong> <span id="profile-name"></span></p>
+                    <p><strong>Email:</strong> <span id="profile-email"></span></p>
+                    <p><strong>Телефон:</strong> <span id="profile-phone"></span></p>
+                    <p><strong>Дата регистрации:</strong> <span id="profile-date"></span></p>
+                </div>
+
+                <h2>История заказов</h2>
+                <div id="orders-list"></div>
+                <div id="no-orders" class="hidden" style="text-align:center; padding:30px; color:#666;">
+                    У вас пока нет заказов. <a href="menu.html">Перейти в каталог</a>
+                </div>
+            </div>
+
+            <div id="profile-not-auth" class="hidden" style="text-align:center; padding:40px;">
+                <p>Вы не авторизованы</p>
+                <a href="auth.html" class="btn btn-large">Войти в аккаунт</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Контакты</h3>
+                <p><strong>Адрес:</strong> г. Санкт-Петербург, Невский проспект, д. 100</p>
+                <p><strong>Телефон:</strong> +7 (812) 555-12-34</p>
+            </div>
+            <div class="footer-section">
+                <h3>О нас</h3>
+                <p>«Конфетти» — делаем ваши праздники слаще!</p>
+            </div>
+            <div class="footer-section">
+                <h3>Навигация</h3>
+                <ul class="footer-nav">
+                    <li><a href="index.html">Главная</a></li>
+                    <li><a href="menu.html">Каталог</a></li>
+                    <li><a href="contacts.html">Контакты</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/cart.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>
