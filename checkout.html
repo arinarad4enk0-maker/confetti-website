@@ -24,92 +24,118 @@
         <section class="checkout">
             <h1>Оформление заказа</h1>
 
-            <div class="order-summary">
-                <h2>Состав заказа</h2>
-                <div id="checkout-items"></div>
-                <div id="checkout-empty" class="hidden" style="text-align: center; padding: 30px; color: #666;">
-                    <p style="font-size: 48px; margin-bottom: 15px;">🛒</p>
-                    <p>Ваша корзина пуста</p>
-                    <a href="menu.html" class="btn btn-large" style="margin-top: 20px; display: inline-block;">Перейти в каталог</a>
-                </div>
-                <div id="checkout-total-row" class="checkout-total-row hidden">
-                    <strong>Итого: <span id="checkout-total-sum">0 ₽</span></strong>
-                </div>
-            </div>
-
-            <form class="delivery-form" action="#" method="post" id="order-form">
-                <h2>Способ получения</h2>
-
-                <div class="delivery-options">
-                    <label class="radio-option">
-                        <input type="radio" name="delivery-type" value="delivery" checked>
-                        <span class="radio-label">🚚 Доставка</span>
-                    </label>
-                    <label class="radio-option">
-                        <input type="radio" name="delivery-type" value="pickup">
-                        <span class="radio-label">🏪 Самовывоз</span>
-                    </label>
-                </div>
-
-                <!-- Блок доставки -->
-                <div id="delivery-block">
-                    <div class="form-group">
-                        <label for="address">Адрес доставки *</label>
-                        <input type="text" id="address" name="address" placeholder="ул. Пушкина, д. 10, кв. 5">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="time">Время доставки</label>
-                        <select id="time" name="time">
-                            <option value="asap">Как можно скорее (~30 мин)</option>
-                            <option value="18:00">Сегодня к 18:00</option>
-                            <option value="19:00">Сегодня к 19:00</option>
-                            <option value="20:00">Сегодня к 20:00</option>
-                            <option value="tomorrow">Завтра</option>
-                        </select>
-                    </div>
-
-                    <!-- Карта зон доставки -->
-                    <div class="map-container delivery-map">
-                        <div id="delivery-map" style="width: 100%; height: 400px;"></div>
-                        <div class="map-legend">
-                            <div class="legend-item"><span class="legend-color zone-center"></span> Центр — 200 ₽</div>
-                            <div class="legend-item"><span class="legend-color zone-middle"></span> Спальные районы — 400 ₽</div>
-                            <div class="legend-item"><span class="legend-color zone-outer"></span> Ленобласть — 700 ₽</div>
+            <div class="checkout-grid">
+                <!-- Левая колонка: Состав заказа -->
+                <div class="checkout-column checkout-order">
+                    <div class="order-summary">
+                        <h2>Состав заказа</h2>
+                        <div id="checkout-items"></div>
+                        <div id="checkout-empty" class="hidden" style="text-align: center; padding: 30px; color: #666;">
+                            <p style="font-size: 48px; margin-bottom: 15px;">🛒</p>
+                            <p>Ваша корзина пуста</p>
+                            <a href="menu.html" class="btn btn-large" style="margin-top: 20px; display: inline-block;">Перейти в каталог</a>
+                        </div>
+                        <div id="checkout-total-row" class="checkout-total-row hidden">
+                            <strong>Итого: <span id="checkout-total-sum">0 ₽</span></strong>
                         </div>
                     </div>
                 </div>
 
-                <!-- Блок самовывоза -->
-                <div id="pickup-block" class="hidden">
-                    <div class="pickup-info">
-                        <h3>Адрес самовывоза</h3>
-                        <p><strong>г. Санкт-Петербург, Невский проспект, д. 100</strong></p>
-                        <p>Режим работы: Пн–Вс: 9:00 – 21:00</p>
-                        <p>Телефон: +7 (812) 555-12-34</p>
-                        <p class="pickup-note">Заказ будет готов через 30 минут после оформления. Мы позвоним, когда всё будет готово.</p>
-                    </div>
+                <!-- Правая колонка: Данные получателя -->
+                <div class="checkout-column checkout-receiver">
+                    <form class="delivery-form" id="order-form">
+                        <h2>Данные получателя</h2>
 
-                    <div class="map-container">
-                        <div id="pickup-map" style="width: 100%; height: 300px;"></div>
-                    </div>
+                        <div class="form-group">
+                            <label for="name">Имя и фамилия *</label>
+                            <input type="text" id="name" name="name" required placeholder="Иван Иванов">
+                            <span class="error-msg"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Телефон *</label>
+                            <input type="tel" id="phone" name="phone" required placeholder="+7 (999) 123-45-67">
+                            <span class="error-msg"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="comment">Комментарий к заказу</label>
+                            <textarea id="comment" name="comment" rows="3" placeholder="Например: без орехов"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-large btn-submit-order">Подтвердить заказ</button>
+
+
+                    </form>
+                </div>
+            </div>
+            <h2>Способ получения</h2>
+            <div class="delivery-options-wrapper">
+                <div class="delivery-options">
+                    <label class="radio-pill">
+                        <input type="radio" name="delivery-type" value="delivery" checked>
+                        <span class="error-msg"></span>
+                        <span class="radio-label">Доставка</span>
+                    </label>
+                    <label class="radio-pill">
+                        <input type="radio" name="delivery-type" value="pickup">
+                        <span class="error-msg"></span>
+                        <span class="radio-label">Самовывоз</span>
+                    </label>
+                </div>
+            </div>
+        
+            <!-- Блок доставки -->
+            <div id="delivery-block">
+
+                <div class="form-group">
+                    <label for="address">Адрес доставки *</label>
+                    <input type="text"
+                           id="address"
+                           name="address"
+                           placeholder="ул. Пушкина, д. 10, кв. 5">
+                    <span class="error-msg"></span>
                 </div>
 
-                <h2>Данные получателя</h2>
                 <div class="form-group">
-                    <label for="name">Имя и фамилия *</label>
-                    <input type="text" id="name" name="name" required placeholder="Иван Иванов">
+                    <label for="delivery-zone">Зона доставки *</label>
+                    <select id="delivery-zone" name="delivery-zone">
+                        <option value="0">— Выберите зону —</option>
+                        <option value="200">Центр — 200 ₽</option>
+                        <option value="400">Спальные районы — 400 ₽</option>
+                        <option value="700">Ленобласть — 700 ₽</option>
+                    </select>
                 </div>
                 <div class="form-group">
-                    <label for="phone">Телефон *</label>
-                    <input type="tel" id="phone" name="phone" required placeholder="+7 (999) 123-45-67">
+                    <label for="time">Время доставки</label>
+                    <select id="time" name="time">
+                        <option value="asap">Как можно скорее (~30 мин)</option>
+                        <option value="18:00">Сегодня к 18:00</option>
+                        <option value="19:00">Сегодня к 19:00</option>
+                        <option value="20:00">Сегодня к 20:00</option>
+                        <option value="tomorrow">Завтра</option>
+                    </select>
                 </div>
-                <div class="form-group">
-                    <label for="comment">Комментарий к заказу</label>
-                    <textarea id="comment" name="comment" rows="3" placeholder="Например: без орехов"></textarea>
+                <div class="map-container delivery-map">
+                    <div id="delivery-map" style="width: 100%; height: 300px;"></div>
+                    <div class="map-legend">
+                        <div class="legend-item"><span class="legend-color zone-center"></span> Центр — 200 ₽</div>
+                        <div class="legend-item"><span class="legend-color zone-middle"></span> Спальные районы — 400 ₽</div>
+                        <div class="legend-item"><span class="legend-color zone-outer"></span> Ленобласть — 700 ₽</div>
+                    </div>
                 </div>
-                <button type="submit" class="btn btn-large">Подтвердить заказ</button>
-            </form>
+            </div>
+
+            <!-- Блок самовывоза -->
+            <div id="pickup-block" class="hidden">
+                <div class="pickup-info">
+                    <h3>Адрес самовывоза</h3>
+                    <p><strong>г. Санкт-Петербург, Невский проспект, д. 100</strong></p>
+                    <p>Режим работы: Пн–Вс: 9:00 – 21:00</p>
+                    <p>Телефон: +7 (812) 555-12-34</p>
+                    <p class="pickup-note">Заказ будет готов через 30 минут после оформления.</p>
+                </div>
+                <div class="map-container">
+                    <div id="pickup-map" style="width: 100%; height: 250px;"></div>
+                </div>
+            </div>
         </section>
     </main>
 
@@ -147,5 +173,38 @@
     <script src="js/cart.js"></script>
     <script src="js/script.js"></script>
     <script src="js/delivery-map.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const deliveryRadios = document.querySelectorAll('input[name="delivery-type"]');
+            const deliveryBlock = document.getElementById('delivery-block');
+            const pickupBlock = document.getElementById('pickup-block');
+            const addressInput = document.getElementById('address');
+
+            function toggleDeliveryType() {
+                const isDelivery = document.querySelector('input[name="delivery-type"]:checked').value === 'delivery';
+
+                if (isDelivery) {
+                    deliveryBlock.classList.remove('hidden');
+                    pickupBlock.classList.add('hidden');
+                    addressInput.setAttribute('required', 'required');
+                    // Инициализация карты доставки, если она есть
+                    if (typeof initDeliveryMap === 'function') initDeliveryMap();
+                } else {
+                    deliveryBlock.classList.add('hidden');
+                    pickupBlock.classList.remove('hidden');
+                    addressInput.removeAttribute('required');
+                    // Инициализация карты самовывоза
+                    if (typeof initPickupMap === 'function') initPickupMap();
+                }
+            }
+
+            deliveryRadios.forEach(radio => {
+                radio.addEventListener('change', toggleDeliveryType);
+            });
+
+            // Запускаем при загрузке, чтобы выставить правильное состояние
+            toggleDeliveryType();
+        });
+    </script>
 </body>
 </html>

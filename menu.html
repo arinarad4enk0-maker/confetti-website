@@ -9,15 +9,17 @@
 <body>
     <header class="site-header">
         <div class="logo">🍰 Конфетти</div>
-       <nav class="main-nav">
-    <ul>
-        <li><a href="index.html">Главная</a></li>
-        <li><a href="menu.html">Каталог</a></li>
-        <li><a href="contacts.html">Контакты</a></li>
-        <li><a href="checkout.html" class="cart-link">Корзина <span class="cart-counter">0</span></a></li>
-        <li id="auth-nav-item"><a href="auth.html">Войти</a></li>
-    </ul>
-</nav>
+        <nav class="main-nav">
+            <ul>
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="menu.html">Каталог</a></li>
+                <li><a href="contacts.html">Контакты</a></li>
+                <li><a href="checkout.html" class="cart-link">Корзина <span class="cart-counter">0</span></a></li>
+                <li id="auth-nav-item"><a href="auth.html">Войти</a></li>
+            </ul>
+        </nav>
+    </header>
+    </header>
     </header>
 
     <main class="container">
@@ -26,21 +28,25 @@
 
             <div class="catalog-controls">
                 <div class="search-box">
-                    <input type="text" id="search-input" placeholder="🔍 Поиск по названию...">
+                    <input type="text" id="search-input" placeholder=" Поиск по названию...">
                 </div>
+
+                <!-- Фильтры по категориям -->
                 <div class="filters">
-                    <button class="filter-btn active">Все</button>
-                    <button class="filter-btn">Торты</button>
-                    <button class="filter-btn">Пирожные</button>
-                    <button class="filter-btn">Конфеты</button>
-                    <button class="filter-btn">Напитки</button>
+                    <button class="filter-btn active" data-category="all">Все</button>
+                    <button class="filter-btn" data-category="cakes">Торты</button>
+                    <button class="filter-btn" data-category="pastries">Пирожные</button>
+                    <button class="filter-btn" data-category="candies">Конфеты</button>
+                    <button class="filter-btn" data-category="drinks">Напитки</button>
                 </div>
+
+                <!-- Сортировка кнопками -->
                 <div class="sort-control">
                     <label for="sort-select">Сортировка:</label>
                     <select id="sort-select">
                         <option value="default">По умолчанию</option>
-                        <option value="asc">Сначала дешёвые</option>
-                        <option value="desc">Сначала дорогие</option>
+                        <option value="price-asc">Сначала дешёвые</option>
+                        <option value="price-desc">Сначала дорогие</option>
                     </select>
                 </div>
             </div>

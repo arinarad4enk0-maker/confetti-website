@@ -1,4 +1,34 @@
-﻿// ===== ЗАГРУЗКА ТОВАРОВ С СЕРВЕРА =====
+﻿// ===== УВЕДОМЛЕНИЯ И ОШИБКИ ПОЛЕЙ =====
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toast-container');
+    if (!container) {
+        console.log(`[${type}] ${message}`);
+        return;
+    }
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+
+function showFieldError(field, message) {
+    if (!field) return;
+    field.classList.add('error');
+    const errorEl = document.getElementById(field.id + '-error');
+    if (errorEl) errorEl.textContent = message;
+}
+
+function clearErrors() {
+    document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+    document.querySelectorAll('.error-msg').forEach(el => el.textContent = '');
+}
+
+// ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ДЛЯ СОРТИРОВКИ И ФИЛЬТРОВ =====
+let currentSort = 'default'; // default, price-asc, price-desc
+let currentCategory = 'all'; // all, cakes, pastries, candies, drinks
+
+// ===== ЗАГРУЗКА ТОВАРОВ С СЕРВЕРА =====
 async function fetchProducts() {
     try {
         const response = await fetch('/api/products');
@@ -21,8 +51,64 @@ async function fetchProduct(id) {
     }
 }
 
-// ===== ТАБЛИЦА ОФОРМЛЕНИЯ ЗАКАЗА =====
-window.renderCheckoutTable = async function () {
+// ===== ЛОГИКА ФИЛЬТРАЦИИ И СОРТИРОВКИ =====
+function applyFiltersAndSort(products) {
+    let filtered = [...products];
+
+    if (currentCategory !== 'all') {
+        filtered = filtered.filter(p => p.category === currentCategory);
+    }
+
+    const searchInput = document.querySelector('#search-input');
+    if (searchInput && searchInput.value.trim() !== '') {
+        const term = searchInput.value.toLowerCase();
+        filtered = filtered.filter(p => p.name.toLowerCase().includes(term));
+    }
+
+    if (currentSort === 'price-asc') {
+        filtered.sort((a, b) => a.price - b.price);
+    } else if (currentSort === 'price-desc') {
+        filtered.sort((a, b) => b.price - a.price);
+    }
+
+    return filtered;
+}
+
+function renderCatalog(products) {
+    const grid = document.getElementById('cards-grid');
+    if (!grid) return;
+
+    grid.innerHTML = '';
+    const visibleProducts = applyFiltersAndSort(products);
+
+    if (visibleProducts.length === 0) {
+        grid.innerHTML = '<p style="text-align:center; width:100%; color:#666; padding: 20px;">Товары не найдены</p>';
+        return;
+    }
+
+    visibleProducts.forEach(product => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.dataset.id = product.id;
+        card.dataset.category = product.category;
+        card.innerHTML = `
+            <a href="dish.html?id=${product.id}" class="card-link">
+                <img src="${product.image}" alt="${product.name}">
+                <h3>${product.name}</h3>
+                <p class="card-desc">${product.description}</p>
+            </a>
+            <div class="card-footer">
+                <span class="price">${product.price.toLocaleString('ru-RU')} ₽</span>
+                <button class="btn add-to-cart" data-id="${product.id}">В корзину</button>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+
+    updateAllCartButtons();
+}
+
+window.renderCheckoutTable = async function() {
     const container = document.getElementById('checkout-items');
     const emptyMsg = document.getElementById('checkout-empty');
     const totalRow = document.getElementById('checkout-total-row');
@@ -69,13 +155,31 @@ window.renderCheckoutTable = async function () {
         }
     }
 
+    const deliveryZoneSelect = document.getElementById('delivery-zone');
+    const deliveryPrice = deliveryZoneSelect ? (parseInt(deliveryZoneSelect.value) || 0) : 0;
+
+    const deliveryRow = `
+        <tr class="delivery-row" style="background-color: #f9f9f9; border-top: 1px dashed #ddd;">
+            <td colspan="3" style="text-align: right; color: #666; font-weight: 500; padding-right: 10px;">Доставка:</td>
+            <td style="font-weight: 600; color: #333;">${deliveryPrice.toLocaleString('ru-RU')} ₽</td>
+        </tr>
+    `;
+
+    const finalTotal = sum + deliveryPrice;
+
     container.innerHTML = `
         <table class="order-table">
             <thead><tr><th>Товар</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr></thead>
-            <tbody>${htmlRows}</tbody>
+            <tbody>
+                ${htmlRows}
+                ${deliveryRow}
+            </tbody>
         </table>
     `;
-    if (totalSumEl) totalSumEl.textContent = `${sum.toLocaleString('ru-RU')} ₽`;
+
+    if (totalSumEl) {
+        totalSumEl.textContent = `${finalTotal.toLocaleString('ru-RU')} ₽`;
+    }
 };
 
 // ===== ОБНОВЛЕНИЕ КНОПОК В КАТАЛОГЕ =====
@@ -117,7 +221,7 @@ function updateAllCartButtons() {
 }
 
 // ===== ОБРАБОТКА КЛИКОВ =====
-document.addEventListener('click', function (e) {
+document.addEventListener('click', function(e) {
     if (e.target.closest('.add-to-cart')) {
         e.preventDefault();
         e.stopPropagation();
@@ -184,17 +288,7 @@ function updateAuthNav() {
 
     const user = getUser();
     if (user) {
-        navItem.innerHTML = `
-            <a href="profile.html">Профиль</a>
-            <a href="#" id="logout-link" style="margin-left:10px; color:#FFCDD2;">Выйти</a>
-        `;
-        const logoutLink = document.getElementById('logout-link');
-        if (logoutLink) {
-            logoutLink.addEventListener('click', (e) => {
-                e.preventDefault();
-                logout();
-            });
-        }
+        navItem.innerHTML = `<a href="profile.html">Профиль</a>`;
     } else {
         navItem.innerHTML = '<a href="auth.html">Войти</a>';
     }
@@ -203,6 +297,7 @@ function updateAuthNav() {
 function logout() {
     clearToken();
     updateAuthNav();
+    showToast('Вы вышли из аккаунта', 'info');
     window.location.href = 'index.html';
 }
 
@@ -252,21 +347,36 @@ async function loadProfile() {
             noOrders.classList.remove('hidden');
         } else {
             ordersList.innerHTML = orders.map(order => {
-                const statusOrder = ['new', 'preparing', 'courier', 'delivering', 'delivered'];
+                const isPickup = order.delivery_type === 'pickup';
+
+                const statusOrder = isPickup
+                    ? ['processing', 'preparing', 'ready', 'picked_up']
+                    : ['processing', 'preparing', 'courier', 'delivering', 'delivered'];
+
                 const currentIndex = statusOrder.indexOf(order.status);
+
                 const statusLabels = {
-                    'new': 'Новый',
+                    'new': 'Обработка заказа',
+                    'processing': 'Обработка заказа',
                     'preparing': 'Готовится',
                     'courier': 'Передан курьеру',
                     'delivering': 'Едет к вам',
-                    'delivered': 'Доставлен'
+                    'delivered': 'Доставлен',
+                    'ready': 'Готов к выдаче',
+                    'picked_up': 'Получен',
+                    'cancelled': '❌ Отменён'
                 };
+
                 const statusIcons = {
-                    'new': '📝',
+                    'new': '⏳',
+                    'processing': '⏳',
                     'preparing': '👨‍🍳',
                     'courier': '📦',
                     'delivering': '🛵',
-                    'delivered': '✅'
+                    'delivered': '✅',
+                    'ready': '📦',
+                    'picked_up': '✅',
+                    'cancelled': '🚫'
                 };
 
                 const stepsHTML = statusOrder.map((step, idx) => {
@@ -281,16 +391,26 @@ async function loadProfile() {
                     `;
                 }).join('');
 
-                const nextStatus = currentIndex < statusOrder.length - 1 ? statusOrder[currentIndex + 1] : null;
-                const changeBtn = nextStatus ?
-                    `<button class="btn-change-status" onclick="changeOrderStatus(${order.id}, '${nextStatus}'); event.stopPropagation();">
-                        Следующий статус: ${statusLabels[nextStatus]}
-                    </button>` :
-                    '<p style="color:#4CAF50;font-weight:600;margin-top:10px;">✅ Заказ завершён</p>';
+                if (order.status === 'cancelled') {
+                    var changeBtn = '<p style="color:#d32f2f;font-weight:600;margin-top:10px;">🚫 Заказ отменён</p>';
+                } else {
+                    const nextStatus = currentIndex < statusOrder.length - 1 ? statusOrder[currentIndex + 1] : null;
+                    var changeBtn = nextStatus ?
+                        `<button class="btn-change-status" onclick="changeOrderStatus(${order.id}, '${nextStatus}'); event.stopPropagation();">
+                            Следующий статус: ${statusLabels[nextStatus]}
+                        </button>` :
+                        '<p style="color:#4CAF50;font-weight:600;margin-top:10px;">✅ Заказ завершён</p>';
+                }
+
+                const orderDate = new Date(order.created_at + 'Z');
+                const formattedDate = orderDate.toLocaleString('ru-RU', {
+                    day: '2-digit', month: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
 
                 return `
                     <div class="order-card">
-                        <h3>Заказ №${order.id} от ${new Date(order.created_at).toLocaleString('ru-RU')}</h3>
+                        <h3>Заказ №${order.id} от ${formattedDate}</h3>
                         <p><strong>Текущий статус:</strong> <span class="order-status status-${order.status}">${statusLabels[order.status]}</span></p>
                         
                         <div class="status-tracker">
@@ -301,10 +421,19 @@ async function loadProfile() {
                         
                         <p><strong>Тип:</strong> ${order.delivery_type === 'delivery' ? 'Доставка' : 'Самовывоз'}</p>
                         ${order.address ? `<p><strong>Адрес:</strong> ${order.address}</p>` : ''}
-                        ${order.delivery_time ? `<p><strong>Время:</strong> ${order.delivery_time}</p>` : ''}
+                        ${order.delivery_type === 'delivery' && order.delivery_time ? `<p><strong>Время доставки:</strong> ${order.delivery_time === 'asap' ? 'Как можно скорее' : order.delivery_time}</p>` : ''}
                         <p><strong>Сумма:</strong> ${order.total_sum.toLocaleString('ru-RU')} ₽</p>
                         
-                        ${changeBtn}
+                        ${order.cancel_reason ? `<p style="color:#d32f2f;margin-top:10px;"><strong>Причина отмены:</strong> ${order.cancel_reason}</p>` : ''}
+                        
+                        <div class="order-actions">
+                            ${changeBtn}
+                            ${currentIndex === 0 && order.status !== 'cancelled' ?
+                        `<button class="btn-cancel-order" onclick="cancelOrder(${order.id}); event.stopPropagation();">
+                                    ❌ Отменить заказ
+                                </button>`
+                        : ''}
+                        </div>
                     </div>
                 `;
             }).join('');
@@ -312,12 +441,21 @@ async function loadProfile() {
 
         loading.classList.add('hidden');
         content.classList.remove('hidden');
+
+        const logoutBtn = document.getElementById('logout-btn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                logout();
+            });
+        }
+
     } catch (err) {
-        loading.textContent = 'Ошибка загрузки профиля';
+        showToast('Ошибка загрузки профиля', 'error');
     }
 }
 
-window.changeOrderStatus = async function (orderId, newStatus) {
+window.changeOrderStatus = async function(orderId, newStatus) {
     const token = getToken();
     if (!token) return;
 
@@ -332,24 +470,26 @@ window.changeOrderStatus = async function (orderId, newStatus) {
         });
 
         if (res.ok) {
+            showToast('Статус заказа обновлён', 'success');
             await loadProfile();
         } else {
-            alert('Ошибка изменения статуса');
+            showToast('Ошибка изменения статуса', 'error');
         }
     } catch (err) {
-        alert('Ошибка сети');
+        showToast('Ошибка сети', 'error');
     }
 };
 
 async function submitOrderToServer(orderData) {
     const token = getToken();
     if (!token) {
-        alert('Для оформления заказа нужно войти в аккаунт');
+        showToast('Для оформления заказа нужно войти в аккаунт', 'error');
         window.location.href = 'auth.html';
         return false;
     }
 
     try {
+        console.log('Отправляем заказ на сервер:', orderData);
         const res = await fetch('/api/orders', {
             method: 'POST',
             headers: {
@@ -360,23 +500,148 @@ async function submitOrderToServer(orderData) {
         });
 
         if (!res.ok) {
+            console.log('Ответ сервера:', res.status);
             const data = await res.json();
             throw new Error(data.error || 'Ошибка оформления');
         }
 
         return true;
     } catch (err) {
-        alert('Ошибка: ' + err.message);
+        showToast('Ошибка: ' + err.message, 'error');
         return false;
     }
 }
+
+
+window.cancelOrder = async function(orderId) {
+    const reason = await new Promise(resolve => {
+        const overlay = document.createElement('div');
+
+        overlay.style.cssText = `
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            padding: 20px;
+        `;
+
+        const modal = document.createElement('div');
+        modal.style.cssText = `
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+        `;
+
+        const title = document.createElement('h3');
+        title.textContent = 'Отмена заказа';
+        title.style.marginBottom = '15px';
+
+        const description = document.createElement('p');
+        description.textContent = 'Укажите причину отмены заказа:';
+        description.style.marginBottom = '12px';
+
+        const textarea = document.createElement('textarea');
+        textarea.placeholder = 'Причина отмены...';
+        textarea.rows = 4;
+        textarea.style.cssText = `
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            resize: vertical;
+            box-sizing: border-box;
+            font: inherit;
+        `;
+
+        const buttons = document.createElement('div');
+        buttons.style.cssText = `
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 15px;
+        `;
+
+        const cancelButton = document.createElement('button');
+        cancelButton.type = 'button';
+        cancelButton.textContent = 'Назад';
+        cancelButton.className = 'btn';
+
+        const confirmButton = document.createElement('button');
+        confirmButton.type = 'button';
+        confirmButton.textContent = 'Отменить заказ';
+        confirmButton.className = 'btn';
+
+        function close(value) {
+            overlay.remove();
+            resolve(value);
+        }
+
+        cancelButton.addEventListener('click', () => close(null));
+
+        confirmButton.addEventListener('click', () => {
+            const value = textarea.value.trim();
+
+            if (!value) {
+                textarea.style.borderColor = 'red';
+                textarea.placeholder = 'Сначала укажите причину';
+                textarea.focus();
+                return;
+            }
+
+            close(value);
+        });
+
+        overlay.addEventListener('click', event => {
+            if (event.target === overlay) close(null);
+        });
+
+        buttons.append(cancelButton, confirmButton);
+        modal.append(title, description, textarea, buttons);
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+
+        textarea.focus();
+    });
+
+    if (!reason) return;
+
+    const token = getToken();
+    if (!token) return;
+
+    try {
+        const res = await fetch(`/api/orders/${orderId}/cancel`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ cancel_reason: reason })
+        });
+
+        if (res.ok) {
+            showToast('Заказ успешно отменён', 'success');
+            await loadProfile();
+        } else {
+            const data = await res.json();
+            showToast(data.error || 'Ошибка отмены заказа', 'error');
+        }
+    } catch (err) {
+        showToast('Ошибка сети при отмене заказа', 'error');
+    }
+};
+
 
 // ===== ЗАПУСК ПРИ ЗАГРУЗКЕ =====
 document.addEventListener('DOMContentLoaded', async () => {
     updateCartCounter();
     updateAuthNav();
 
-    // Загружаем профиль если мы на profile.html
     if (document.getElementById('profile-content')) {
         loadProfile();
     }
@@ -384,35 +649,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     const grid = document.getElementById('cards-grid');
     if (grid) {
         const products = await fetchProducts();
-        grid.innerHTML = '';
-        products.forEach(product => {
-            const card = document.createElement('article');
-            card.className = 'card';
-            card.dataset.id = product.id;
-            card.dataset.category = product.category;
-            card.innerHTML = `
-                <a href="dish.html?id=${product.id}" class="card-link">
-                    <img src="${product.image}" alt="${product.name}">
-                    <h3>${product.name}</h3>
-                    <p class="card-desc">${product.description}</p>
-                </a>
-                <div class="card-footer">
-                    <span class="price">${product.price.toLocaleString('ru-RU')} ₽</span>
-                    <button class="btn add-to-cart" data-id="${product.id}">В корзину</button>
-                </div>
-            `;
-            grid.appendChild(card);
-        });
-        updateAllCartButtons();
+        window.allProductsCache = products;
 
-        // Фильтры и сортировка (упрощенно)
+        renderCatalog(products);
+
         const searchInput = document.querySelector('#search-input');
         if (searchInput) {
-            searchInput.addEventListener('input', function () {
-                const term = this.value.toLowerCase();
-                document.querySelectorAll('.card').forEach(c => {
-                    c.style.display = c.querySelector('h3').textContent.toLowerCase().includes(term) ? '' : 'none';
-                });
+            searchInput.addEventListener('input', () => {
+                renderCatalog(window.allProductsCache);
+            });
+        }
+
+        document.querySelectorAll('.filter-btn, .category-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn, .category-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                currentCategory = this.dataset.category || 'all';
+                renderCatalog(window.allProductsCache);
+            });
+        });
+
+        const sortSelect = document.getElementById('sort-select');
+        if (sortSelect) {
+            sortSelect.addEventListener('change', function() {
+                currentSort = this.value || 'default';
+                renderCatalog(window.allProductsCache);
             });
         }
     }
@@ -439,40 +701,75 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (document.getElementById('checkout-items')) {
         await window.renderCheckoutTable();
 
-        // Обработка формы оформления заказа
+        const zoneSelect = document.getElementById('delivery-zone');
+        if (zoneSelect) {
+            zoneSelect.addEventListener('change', async () => {
+                await window.renderCheckoutTable();
+            });
+        }
+
         const checkoutForm2 = document.querySelector('.delivery-form');
         if (checkoutForm2) {
-            checkoutForm2.addEventListener('submit', async function (e) {
+            checkoutForm2.addEventListener('submit', async function(e) {
+                console.log('Форма заказа отправлена');
                 e.preventDefault();
+                clearErrors();
 
                 if (!cart || cart.length === 0) {
-                    alert('Корзина пуста');
+                    showToast('Корзина пуста', 'error');
                     return;
                 }
 
-                const name = this.querySelector('#name');
-                const phone = this.querySelector('#phone');
-                const address = this.querySelector('#address');
-                const deliveryType = this.querySelector('input[name="delivery-type"]:checked').value;
-                const deliveryTime = this.querySelector('#time').value;
+                const name = document.getElementById('name');
+                const phone = document.getElementById('phone');
+                const address = document.getElementById('address');
+                const deliveryType = document.querySelector('input[name="delivery-type"]:checked').value;
+                const deliveryTime = document.getElementById('time').value;
 
-                if (name.value.trim().length < 2) { alert('Введите имя'); return; }
-                if (phone.value.trim().length < 5) { alert('Введите телефон'); return; }
-                if (deliveryType === 'delivery' && address.value.trim().length < 10) {
-                    alert('Введите адрес доставки');
+                if (name.value.trim().length < 2) {
+                    showFieldError(name, 'Введите имя (минимум 2 символа)');
                     return;
+                }
+
+                const phoneRaw = phone.value.trim();
+                const digits = phoneRaw.replace(/\D/g, '');
+                const phoneOk = /^(\+7|8)?\s?\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}$/.test(phoneRaw)
+                    && (digits.length === 10 || digits.length === 11);
+                console.log('Введённый телефон:', JSON.stringify(phoneRaw));
+                console.log('Количество цифр:', digits.length);
+                console.log('Результат проверки:', phoneOk);
+                if (!phoneOk) {
+                    showFieldError(phone, 'Введите телефон в формате +7 (999) 123-45-67');
+                    return;
+                }
+
+                if (deliveryType === 'delivery' && address.value.trim().length < 10) {
+                    showFieldError(address, 'Введите адрес доставки (минимум 10 символов)');
+                    return;
+                }
+
+                const deliveryZone = document.getElementById('delivery-zone');
+                const deliveryPrice = deliveryZone ? parseInt(deliveryZone.value) || 0 : 0;
+
+                let zoneName = null;
+                if (deliveryType === 'delivery') {
+                    if (deliveryPrice === 200) zoneName = 'center';
+                    else if (deliveryPrice === 400) zoneName = 'middle';
+                    else if (deliveryPrice === 700) zoneName = 'outer';
                 }
 
                 const orderData = {
                     delivery_type: deliveryType,
                     address: deliveryType === 'delivery' ? address.value : null,
                     delivery_time: deliveryTime,
+                    delivery_zone: zoneName,
+                    delivery_price: deliveryType === 'delivery' ? deliveryPrice : 0,
                     items: cart.map(item => ({ product_id: item.id, quantity: item.quantity }))
                 };
 
                 const success = await submitOrderToServer(orderData);
                 if (success) {
-                    alert('✅ Заказ успешно оформлен!');
+                    showToast('✅ Заказ успешно оформлен!', 'success');
                     cart = [];
                     saveCart();
                     window.location.href = 'profile.html';
@@ -481,76 +778,182 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    // Обработка форм авторизации
     const loginForm = document.getElementById('login-form');
     if (loginForm) {
-        loginForm.addEventListener('submit', async function (e) {
+        loginForm.addEventListener('submit', async function(e) {
             e.preventDefault();
-            const email = document.getElementById('login-email').value;
-            const password = document.getElementById('login-password').value;
+            clearErrors();
+
+            const email = document.getElementById('login-email');
+            const password = document.getElementById('login-password');
 
             try {
                 const res = await fetch('/api/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password })
+                    body: JSON.stringify({ email: email.value, password: password.value })
                 });
                 const data = await res.json();
 
                 if (!res.ok) {
-                    alert(data.error || 'Ошибка входа');
+                    showToast(data.error || 'Неверный email или пароль', 'error');
                     return;
                 }
 
                 setToken(data.token);
                 localStorage.setItem('confettiUser', JSON.stringify(data.user));
-                alert('✓ Вы успешно вошли!');
+                showToast(`✓ Вы успешно вошли, ${data.user.name}!`, 'success');
                 window.location.href = 'profile.html';
             } catch (err) {
-                alert('Ошибка сети. Проверьте подключение.');
+                showToast('Ошибка сети. Проверьте подключение.', 'error');
             }
         });
     }
 
     const registerForm = document.getElementById('register-form');
     if (registerForm) {
-        registerForm.addEventListener('submit', async function (e) {
+        registerForm.addEventListener('submit', async function(e) {
             e.preventDefault();
-            const name = document.getElementById('reg-name').value;
-            const email = document.getElementById('reg-email').value;
-            const phone = document.getElementById('reg-phone').value;
-            const password = document.getElementById('reg-password').value;
+            clearErrors();
+
+            const name = document.getElementById('reg-name');
+            const email = document.getElementById('reg-email');
+            const phone = document.getElementById('reg-phone');
+            const password = document.getElementById('reg-password');
+
+            let hasError = false;
+
+            if (name.value.trim().length < 2) {
+                showFieldError(name, 'Имя должно содержать минимум 2 символа');
+                hasError = true;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email.value.trim())) {
+                showFieldError(email, 'Введите корректный email');
+                hasError = true;
+            }
+            const phoneRaw = phone.value.trim();
+            const normalizedPhone = phoneRaw.replace(/[\s()-]/g, '');
+            const digits = normalizedPhone.replace(/\D/g, '');
+
+            const phoneOk = /^(\+7|7|8)?\d{10}$/.test(normalizedPhone);
+            if (!phoneOk) {
+                showFieldError(phone, 'Введите телефон в формате +7 (999) 123-45-67');
+                hasError = true;
+            }
+
+            if (password.value.length < 6) {
+                showFieldError(password, 'Пароль должен быть не менее 6 символов');
+                hasError = true;
+            }
+
+            if (hasError) return;
 
             try {
                 const res = await fetch('/api/register', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, email, phone, password })
+                    body: JSON.stringify({
+                        name: name.value.trim(),
+                        email: email.value.trim(),
+                        phone: phone.value.trim(),
+                        password: password.value
+                    })
                 });
                 const data = await res.json();
 
                 if (!res.ok) {
-                    alert(data.error || 'Ошибка регистрации');
+                    if (data.error && data.error.toLowerCase().includes('email')) {
+                        showFieldError(email, data.error);
+                    } else {
+                        showToast(data.error || 'Ошибка регистрации', 'error');
+                    }
                     return;
                 }
 
-                alert('✓ Регистрация успешна! Теперь войдите.');
+                showToast('✓ Регистрация успешна! Теперь войдите.', 'success');
                 document.querySelector('[data-tab="login"]').click();
-                document.getElementById('login-email').value = email;
+                document.getElementById('login-email').value = email.value.trim();
             } catch (err) {
-                alert('Ошибка сети');
+                showToast('Ошибка сети', 'error');
             }
         });
     }
 
-    // Переключение вкладок вход/регистрация
+    const feedbackForm = document.getElementById('feedback-form');
+    if (feedbackForm) {
+        feedbackForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            clearErrors();
+
+            const token = getToken();
+            if (!token) {
+                showToast('Для отправки обращения нужно войти в аккаунт', 'error');
+                window.location.href = 'auth.html';
+                return;
+            }
+
+            const name = document.getElementById('fb-name');
+            const email = document.getElementById('fb-email');
+            const subject = document.getElementById('fb-subject');
+            const message = document.getElementById('fb-message');
+
+            let hasError = false;
+            if (name.value.trim().length < 2) {
+                showFieldError(name, 'Введите имя');
+                hasError = true;
+            }
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email.value.trim())) {
+                showFieldError(email, 'Введите корректный email');
+                hasError = true;
+            }
+            if (message.value.trim().length < 10) {
+                showFieldError(message, 'Сообщение должно содержать минимум 10 символов');
+                hasError = true;
+            }
+            if (hasError) return;
+
+            try {
+                const res = await fetch('/api/feedback', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        name: name.value.trim(),
+                        email: email.value.trim(),
+                        subject: subject.value.trim(),
+                        message: message.value.trim()
+                    })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    showToast(data.error || 'Ошибка отправки', 'error');
+                    return;
+                }
+
+                showToast(`✅ Спасибо, ${name.value.trim()}! Ваше обращение отправлено. Мы ответим на ${email.value.trim()} в течение 24 часов.`, 'success');
+                feedbackForm.reset();
+            } catch (err) {
+                showToast('Ошибка сети. Проверьте подключение.', 'error');
+            }
+        });
+    }
+
     document.querySelectorAll('.auth-tab').forEach(tab => {
-        tab.addEventListener('click', function () {
+        tab.addEventListener('click', function() {
             document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
             this.classList.add('active');
+            clearErrors();
             const tabName = this.dataset.tab;
             document.getElementById('login-form').classList.toggle('hidden', tabName !== 'login');
             document.getElementById('register-form').classList.toggle('hidden', tabName !== 'register');
         });
     });
 });
+

@@ -36,6 +36,23 @@ async function initDatabase() {
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )
     `);
+    // Таблица обращений
+    db.run(`
+        CREATE TABLE IF NOT EXISTS orders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            status TEXT DEFAULT 'new',
+            delivery_type TEXT NOT NULL,
+            address TEXT,
+            delivery_time TEXT,
+            delivery_zone TEXT,
+            delivery_price REAL DEFAULT 0,
+            cancel_reason TEXT,
+            total_sum REAL NOT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    `);
 
     db.run(`
         CREATE TABLE IF NOT EXISTS products (
@@ -76,6 +93,10 @@ async function initDatabase() {
             FOREIGN KEY (product_id) REFERENCES products(id)
         )
     `);
+    // Миграции: добавляем поля, если их нет в старой базе
+    try { db.run(`ALTER TABLE orders ADD COLUMN delivery_zone TEXT`); } catch (e) { }
+    try { db.run(`ALTER TABLE orders ADD COLUMN delivery_price REAL DEFAULT 0`); } catch (e) { }
+    try { db.run(`ALTER TABLE orders ADD COLUMN cancel_reason TEXT`); } catch (e) { }
 
     // Сохраняем БД на диск
     saveDatabase();

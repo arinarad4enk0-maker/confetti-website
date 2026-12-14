@@ -5,3 +5,9 @@ server/confetti.db
 .vs/
 *.log
 .DS_Store
+server/.env
+server/.env
+cloudflared.exe
+*.zip
+js/server/
+server/check.js
